@@ -81,6 +81,7 @@ your-ugc-bot/
 ├── bot.py
 ├── requirements.txt
 ├── Procfile
+├── railway.json
 └── .gitignore        # must contain: .env
 ```
 
@@ -93,6 +94,17 @@ aiohttp>=3.9
 **`Procfile`**
 ```text
 worker: python bot.py
+```
+
+**`railway.json`** (tells Railway how to start the bot)
+```json
+{
+  "$schema": "https://railway.com/railway.schema.json",
+  "deploy": {
+    "startCommand": "python bot.py",
+    "restartPolicyType": "ALWAYS"
+  }
+}
 ```
 
 **`.gitignore`**
@@ -321,9 +333,11 @@ async def faq(interaction: discord.Interaction, question: str) -> None:
     await interaction.response.defer(ephemeral=True)
     q = question.lower()
 
-    # 1) Keyword match against your FAQ map
+    # 1) Keyword match against your FAQ map (every main word of the key must appear)
     for key, answer in CONFIG["faq"].items():
-        if key.lower() in q or any(w in q for w in key.lower().split() if len(w) > 3):
+        k = key.lower()
+        words = [w for w in k.split() if len(w) > 3] or [k]
+        if k in q or all(w in q for w in words):
             await interaction.followup.send(answer, ephemeral=True)
             return
 
@@ -386,7 +400,7 @@ Paste this whole `.md` into Cursor or Claude Code, then paste the prompt:
 You are helping me build and deploy a Discord bot for my UGC creator program.
 Use the attached "ugc-discord-bot-starter-kit.md" as the spec.
 
-1. Create a repo with bot.py, requirements.txt, Procfile, and .gitignore exactly as in the guide.
+1. Create a repo with bot.py, requirements.txt, Procfile, railway.json, and .gitignore exactly as in the guide.
 2. My creator data lives in: [Google Sheet URL / Notion database URL / keep JSON].
    - If it's a Sheet or Notion, replace load_config() with a loader that reads
      creator Discord user ID, bio link, recording link, recording expiry, and Drive folder,

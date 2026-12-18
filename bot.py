@@ -159,9 +159,11 @@ async def faq(interaction: discord.Interaction, question: str) -> None:
     await interaction.response.defer(ephemeral=True)
     q = question.lower()
 
-    # 1) Keyword match against your FAQ map
+    # 1) Keyword match against your FAQ map (every main word of the key must appear)
     for key, answer in CONFIG["faq"].items():
-        if key.lower() in q or any(w in q for w in key.lower().split() if len(w) > 3):
+        k = key.lower()
+        words = [w for w in k.split() if len(w) > 3] or [k]
+        if k in q or all(w in q for w in words):
             await interaction.followup.send(answer, ephemeral=True)
             return
 
